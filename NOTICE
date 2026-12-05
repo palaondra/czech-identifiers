@@ -1,0 +1,18 @@
+czech-identifiers
+https://github.com/palaondra/czech-identifiers
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Third-party data
+----------------
+This distribution bundles an unmodified snapshot of the Czech National Bank
+payment-system code list (Číselník kódů platebního styku, ČKPS version 256,
+valid from 1 December 2026). The file was downloaded on 3 December 2026 from:
+
+https://www.cnb.cz/cs/platebni-styk/.galleries/ucty_kody_bank/download/kody_bank_CR.csv
+
+Source: ČNB
+
+The CSV bytes are not modified. The neighbouring cnb-bank-codes.properties
+file is project metadata (version, dates, digest, attribution) and is not
+part of the ČNB file.

@@ -141,7 +141,7 @@ Then set `ckpsVersion`, `validFrom`, `snapshotDate` and `sha256` in the manifest
 mvn -B verify
 ```
 
-GitHub Actions runs the same command on JDK 17 and JDK 21. There is no publish or release workflow.
+GitHub Actions runs the same command on JDK 17 and JDK 21. Publishing to Maven Central is described in [Releasing](docs/releasing.md). The library is not on Maven Central until `0.1.0` is released.
 
 ## License
 

@@ -23,6 +23,14 @@
     </license>
   </licenses>
 
+  <developers>
+    <developer>
+      <id>palaondra</id>
+      <name>Ondřej Pala</name>
+      <url>https://github.com/palaondra</url>
+    </developer>
+  </developers>
+
   <scm>
     <connection>scm:git:https://github.com/palaondra/czech-identifiers.git</connection>
     <developerConnection>scm:git:https://github.com/palaondra/czech-identifiers.git</developerConnection>
@@ -39,6 +47,8 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>17</maven.compiler.release>
     <junit.version>5.11.4</junit.version>
+    <!-- Aggregator has no sources. Jar modules set this back to false. -->
+    <maven.javadoc.skip>true</maven.javadoc.skip>
   </properties>
 
   <dependencyManagement>
@@ -78,6 +88,11 @@
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
           <version>3.4.2</version>
         </plugin>
@@ -103,6 +118,86 @@
           </execution>
         </executions>
       </plugin>
+      <!--
+        Declared in the main build, before the release profile, so verify attaches
+        sources and javadoc before gpg:sign. The source plugin skips pom packaging.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>jar-no-fork</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>javadoc</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+            <configuration>
+              <failOnError>true</failOnError>
+              <doclint>all,-missing</doclint>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
+
+  <!--
+    Central Portal release. autoPublish is false: a successful upload stops at
+    Validated, and a person publishes it in the portal. The workflow passes
+    -Dgpg.signer=bc so signing uses Bouncy Castle with MAVEN_GPG_KEY and
+    MAVEN_GPG_PASSPHRASE and does not need a gpg binary.
+  -->
+  <profiles>
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+                <configuration>
+                  <bestPractices>true</bestPractices>
+                  <useAgent>false</useAgent>
+                  <keyEnvName>MAVEN_GPG_KEY</keyEnvName>
+                  <passphraseEnvName>MAVEN_GPG_PASSPHRASE</passphraseEnvName>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

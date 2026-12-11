@@ -15,6 +15,10 @@
   <name>Czech Identifiers Jakarta Validation</name>
   <description>Jakarta Bean Validation constraints for Czech identifiers. The only third-party dependency is jakarta.validation-api, provided.</description>
 
+  <properties>
+    <maven.javadoc.skip>false</maven.javadoc.skip>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>io.github.palaondra</groupId>
@@ -45,26 +49,4 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
-
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-javadoc-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>javadoc</id>
-            <phase>verify</phase>
-            <goals>
-              <goal>jar</goal>
-            </goals>
-            <configuration>
-              <failOnError>true</failOnError>
-              <doclint>all,-missing</doclint>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
 </project>

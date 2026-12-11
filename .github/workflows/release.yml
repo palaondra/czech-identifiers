@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to Central Portal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+      - name: Refuse a SNAPSHOT or a mismatched tag
+        run: |
+          set -euo pipefail
+          pom_version="$(python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+          version = ET.parse("pom.xml").getroot().find("m:version", ns)
+          if version is None or not (version.text or "").strip():
+              raise SystemExit("Root POM has no version")
+          print(version.text.strip())
+          PY
+          )"
+          echo "POM version: ${pom_version}"
+          case "${pom_version}" in
+            *-SNAPSHOT)
+              echo "::error::Refusing to publish SNAPSHOT version ${pom_version}. Set a release version before publishing."
+              exit 1
+              ;;
+          esac
+          case "${GITHUB_REF}" in
+            refs/tags/v*)
+              tag_version="${GITHUB_REF_NAME#v}"
+              if [ "${tag_version}" != "${pom_version}" ]; then
+                echo "::error::Tag ${GITHUB_REF_NAME} (${tag_version}) does not match POM version ${pom_version}."
+                exit 1
+              fi
+              echo "Tag ${GITHUB_REF_NAME} matches POM version ${pom_version}."
+              ;;
+          esac
+      - name: Deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: mvn -B -Prelease deploy -Dgpg.signer=bc
